@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { useRef, useState, useEffect } from 'react'
 import { ArrowIcon } from '@/components/icons/arrow-icon'
 import { ImageLightbox } from '@/components/ui/image-lightbox'
-import { Project } from '@/types/project'
+import { Project, PROJECT_TYPE_LABELS } from '@/types/project'
 
 function CountingNumber({ value, suffix = '' }: { value: string | number, suffix?: string }) {
     const ref = useRef(null)
@@ -102,6 +102,9 @@ export function ProjectPageClient({ project }: { project: Project }) {
                         className="max-w-3xl"
                         style={{ y: titleY }}
                     >
+                        <p className="text-white/80 text-xs sm:text-sm font-medium uppercase tracking-wider">
+                            {[PROJECT_TYPE_LABELS[project.projectType], project.platform].filter(Boolean).join(' \u00b7 ')}
+                        </p>
                         <h1 className="text-[3.5rem] md:text-[9.5rem] lg:text-[10.5rem] leading-[0.95] tracking-[-0.02em] font-bold text-white mt-4">
                             {project.title}
                         </h1>

@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { ProjectType, PROJECT_TYPE_LABELS } from '@/types/project'
 import { ContentAwareLogo } from '@/components/ui/content-aware-logo'
 
 interface ProjectCardProps {
@@ -13,10 +14,16 @@ interface ProjectCardProps {
     tags: string[]
     href: string
     index: number
+    projectType?: ProjectType
+    platform?: string
 }
 
-export function ProjectCard({ title, description, image, clientLogo, category, tags, href, index }: ProjectCardProps) {
+export function ProjectCard({ title, description, image, clientLogo, category, tags, href, index, projectType, platform }: ProjectCardProps) {
     const [isHovered, setIsHovered] = useState(false)
+
+    const typeLabel = projectType
+        ? [PROJECT_TYPE_LABELS[projectType], platform].filter(Boolean).join(' \u00b7 ')
+        : ''
 
     // Get first sentence of description
     const firstSentence = description.split(/[.!?]+/)[0] + '.'
@@ -122,7 +129,12 @@ export function ProjectCard({ title, description, image, clientLogo, category, t
                         {/* Right - Info */}
                         <div className="flex-1">
                             {/* Categories */}
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {typeLabel && (
+                                    <span className="bg-neutral-900 text-white px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wide">
+                                        {typeLabel}
+                                    </span>
+                                )}
                                 <span className="text-xs font-medium text-neutral-400 tracking-wide">
                                     {category}
                                 </span>

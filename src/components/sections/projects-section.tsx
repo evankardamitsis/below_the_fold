@@ -25,6 +25,8 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                             tags={project.services.map(service => service.name)}
                             href={`/works/${project.slug}`}
                             index={index}
+                            projectType={project.projectType}
+                            platform={project.platform}
                         />
                     ))}
                 </div>

@@ -24,11 +24,21 @@ export interface ProjectService {
     name: string
 }
 
+export type ProjectType = 'ecommerce' | 'website'
+
+export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
+    ecommerce: 'E-commerce',
+    website: 'Website',
+}
+
 export interface Project {
     id: number
     slug: string
     title: string
     description: string
+    projectType: ProjectType
+    platform: string
+    featured: boolean
     clientOverview: string
     websiteUrl: string
     heroImage: ImageType | null

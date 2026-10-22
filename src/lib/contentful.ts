@@ -1,5 +1,5 @@
-import { createClient, EntrySkeletonType, EntriesQueries } from 'contentful'
-import { Project } from '@/types/project'
+import { createClient, Entry, EntrySkeletonType, EntriesQueries } from 'contentful'
+import { Project, ProjectType } from '@/types/project'
 import { ImageType } from '@/types/image'
 
 if (!process.env.CONTENTFUL_SPACE_ID) {
@@ -80,6 +80,9 @@ interface IProject extends EntrySkeletonType {
         title: string
         slug: string
         description: string
+        projectType?: string
+        platform?: string
+        featured?: boolean
         clientOverview?: string
         websiteUrl?: string
         heroImage: ContentfulImage
@@ -124,57 +127,68 @@ function mapRichText(richText: ContentfulRichText | undefined | null): string {
     return richText.content?.map(mapRichText).join('') || ''
 }
 
-export async function getProjects(): Promise<Project[]> {
-    try {
-        const response = await client.getEntries<IProject>({
-            content_type: 'project',
-            order: ['-sys.createdAt'],
-        })
-        
-        const projects = response.items.map((item, index) => ({
-            id: index + 1,
-            title: item.fields.title,
-            slug: item.fields.slug,
-            description: item.fields.description,
-            clientOverview: item.fields.clientOverview || '',
-            websiteUrl: item.fields.websiteUrl || '',
-            heroImage: mapContentfulImage(item.fields.heroImage),
-            clientLogo: mapContentfulImage(item.fields.clientLogo),
-            overviewVideo: (item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url.startsWith('//') 
-                ? `https:${(item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url}`
-                : (item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url || '',
-            detailImages: ((item.fields.detailImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
-            mobileImages: ((item.fields.mobileImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
-            designSystemImage: mapContentfulImage(item.fields.designSystemImage),
-            stats: ((item.fields.stats || []) as ContentfulStat[]).map((stat, index) => ({
-                id: index + 1,
-                label: stat.fields.label,
-                value: mapRichText(stat.fields.value),
-                suffix: undefined,
-            })),
-            features: ((item.fields.features || []) as ContentfulFeature[]).map((feature, index) => ({
-                id: index + 1,
-                title: feature.fields.title,
-            })),
-            services: ((item.fields.services || []) as ContentfulService[]).map((service, index) => ({
-                id: index + 1,
-                name: service.fields.title,
-            })),
-            process: ((item.fields.process || []) as ContentfulProcess[]).map((process, index) => ({
-                id: index + 1,
-                step: `Step ${index + 1}`,
-                title: process.fields.title,
-                description: process.fields.description || '',
-            })),
-            createdAt: item.sys.createdAt,
-            updatedAt: item.sys.updatedAt,
-            publishedAt: item.sys.createdAt,
-        }))
-        
-        return projects
-    } catch (error) {
-        throw error
+function normalizeProjectType(value: unknown): ProjectType {
+    return typeof value === 'string' && value.trim().toLowerCase() === 'website' ? 'website' : 'ecommerce'
+}
+
+function mapProject(item: Entry<IProject, undefined, string>, index: number): Project {
+    const videoUrl = (item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url
+    return {
+        id: index + 1,
+        title: item.fields.title,
+        slug: item.fields.slug,
+        description: item.fields.description,
+        projectType: normalizeProjectType(item.fields.projectType),
+        platform: item.fields.platform || '',
+        featured: item.fields.featured === true,
+        clientOverview: item.fields.clientOverview || '',
+        websiteUrl: item.fields.websiteUrl || '',
+        heroImage: mapContentfulImage(item.fields.heroImage),
+        clientLogo: mapContentfulImage(item.fields.clientLogo),
+        overviewVideo: videoUrl ? (videoUrl.startsWith('//') ? `https:${videoUrl}` : videoUrl) : '',
+        detailImages: ((item.fields.detailImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
+        mobileImages: ((item.fields.mobileImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
+        designSystemImage: mapContentfulImage(item.fields.designSystemImage),
+        stats: ((item.fields.stats || []) as ContentfulStat[]).map((stat, i) => ({
+            id: i + 1,
+            label: stat.fields.label,
+            value: mapRichText(stat.fields.value),
+            suffix: undefined,
+        })),
+        features: ((item.fields.features || []) as ContentfulFeature[]).map((feature, i) => ({
+            id: i + 1,
+            title: feature.fields.title,
+        })),
+        services: ((item.fields.services || []) as ContentfulService[]).map((service, i) => ({
+            id: i + 1,
+            name: service.fields.title,
+        })),
+        process: ((item.fields.process || []) as ContentfulProcess[]).map((process, i) => ({
+            id: i + 1,
+            step: `Step ${i + 1}`,
+            title: process.fields.title,
+            description: process.fields.description || '',
+        })),
+        createdAt: item.sys.createdAt,
+        updatedAt: item.sys.updatedAt,
+        publishedAt: item.sys.createdAt,
     }
+}
+
+export async function getProjects(): Promise<Project[]> {
+    const response = await client.getEntries<IProject>({
+        content_type: 'project',
+        order: ['-sys.createdAt'],
+    })
+
+    // Featured first, then newest first. Sorted in JS so it works before the `featured` field exists.
+    const items = [...response.items].sort((a, b) => {
+        const featuredDiff = Number(b.fields.featured === true) - Number(a.fields.featured === true)
+        if (featuredDiff !== 0) return featuredDiff
+        return new Date(b.sys.createdAt).getTime() - new Date(a.sys.createdAt).getTime()
+    })
+
+    return items.map(mapProject)
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
@@ -188,44 +202,5 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
         return null
     }
 
-    const item = response.items[0]
-    return {
-        id: 1,
-        title: item.fields.title,
-        slug: item.fields.slug,
-        description: item.fields.description,
-        clientOverview: item.fields.clientOverview || '',
-        websiteUrl: item.fields.websiteUrl || '',
-        heroImage: mapContentfulImage(item.fields.heroImage),
-        clientLogo: mapContentfulImage(item.fields.clientLogo),
-        overviewVideo: (item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url.startsWith('//') 
-            ? `https:${(item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url}`
-            : (item.fields.overviewVideo as ContentfulVideo | undefined)?.fields.file.url || '',
-        detailImages: ((item.fields.detailImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
-        mobileImages: ((item.fields.mobileImages || []) as ContentfulImage[]).map(mapContentfulImage).filter((img): img is ImageType => img !== null),
-        designSystemImage: mapContentfulImage(item.fields.designSystemImage),
-        stats: ((item.fields.stats || []) as ContentfulStat[]).map((stat, index) => ({
-            id: index + 1,
-            label: stat.fields.label,
-            value: mapRichText(stat.fields.value),
-            suffix: undefined,
-        })),
-        features: ((item.fields.features || []) as ContentfulFeature[]).map((feature, index) => ({
-            id: index + 1,
-            title: feature.fields.title,
-        })),
-        services: ((item.fields.services || []) as ContentfulService[]).map((service, index) => ({
-            id: index + 1,
-            name: service.fields.title,
-        })),
-        process: ((item.fields.process || []) as ContentfulProcess[]).map((process, index) => ({
-            id: index + 1,
-            step: `Step ${index + 1}`,
-            title: process.fields.title,
-            description: process.fields.description || '',
-        })),
-        createdAt: item.sys.createdAt,
-        updatedAt: item.sys.updatedAt,
-        publishedAt: item.sys.createdAt,
-    }
-} 
+    return mapProject(response.items[0], 0)
+}

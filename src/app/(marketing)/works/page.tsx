@@ -19,6 +19,7 @@ export default async function WorksPage() {
             )
         }
 
+        // Filtering happens client-side (?type=websites) so this page stays static/ISR
         return <WorksPageClient projects={projects} />
     } catch (error) {
         return (
