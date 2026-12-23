@@ -1,17 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { useReCaptcha } from '@/hooks/use-recaptcha'
 import { toast } from 'sonner'
+import { ENQUIRY_SERVICES } from '@/constants/enquiry'
+import { trackEvent } from '@/lib/analytics'
+import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/site'
 
 interface FormInputs {
     firstName: string
-    lastName: string
+    lastName?: string
     workEmail: string
-    company: string
+    company?: string
+    service: string
     platform?: string
     country: string
     phone?: string
@@ -22,7 +26,15 @@ interface FormInputs {
 export default function ContactPage() {
     const { ready: recaptchaReady, execute: executeRecaptcha } = useReCaptcha()
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<FormInputs>()
+    const [isSent, setIsSent] = useState(false)
+    const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormInputs>()
+
+    // Preselect the service when a page links here with /contact?service=<id>
+    useEffect(() => {
+        const id = new URLSearchParams(window.location.search).get('service')
+        const service = ENQUIRY_SERVICES.find(s => s.id === id)
+        if (service) setValue('service', service.label)
+    }, [setValue])
 
     const onSubmit = async (formData: FormInputs) => {
         if (isSubmitting) return
@@ -30,7 +42,7 @@ export default function ContactPage() {
 
         try {
             if (!recaptchaReady) {
-                throw new Error('Security check not ready. Please refresh the page.')
+                throw new Error(`The security check has not loaded. Please refresh the page or email ${CONTACT_EMAIL}.`)
             }
 
             const token = await executeRecaptcha('contact_form')
@@ -52,10 +64,11 @@ export default function ContactPage() {
                 throw new Error(data.error || 'Failed to send message')
             }
 
-            toast.success('Message sent successfully!')
+            trackEvent('generate_lead', { method: 'contact_form', service: formData.service })
+            setIsSent(true)
             reset()
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Failed to send message')
+            toast.error(error instanceof Error ? error.message : `Failed to send message. Please email ${CONTACT_EMAIL}.`, { duration: 10000 })
         } finally {
             setIsSubmitting(false)
         }
@@ -80,14 +93,23 @@ export default function ContactPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.1 }}
                     >
-                        Have a project in mind? Fill out the form to get in touch.
+                        Have a project in mind, or need help with marketing or monthly support? Fill out the form or book a free call.
                     </motion.p>
                 </div>
 
+                <div className="flex flex-col lg:flex-row lg:items-start gap-16">
                 {/* Contact Form */}
+                {isSent ? (
+                    <div role="status" className="w-full max-w-[800px] bg-neutral-100 rounded-xl p-8">
+                        <h2 className="text-2xl font-bold mb-3">Thank you, your message is on its way.</h2>
+                        <p className="text-[15px] text-neutral-600 leading-relaxed">
+                            We&apos;ll get back to you by email. If you&apos;d rather talk it through, you can book a free call now.
+                        </p>
+                    </div>
+                ) : (
                 <motion.form
                     onSubmit={handleSubmit(onSubmit)}
-                    className="max-w-[800px] space-y-6"
+                    className="w-full max-w-[800px] space-y-6"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
@@ -107,14 +129,11 @@ export default function ContactPage() {
                         </div>
                         <div>
                             <input
-                                {...register('lastName', { required: 'Last name is required' })}
+                                {...register('lastName')}
                                 type="text"
-                                placeholder="Last Name*"
+                                placeholder="Last Name (Optional)"
                                 className="w-full bg-neutral-100 px-4 h-12 rounded text-[15px] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-900"
                             />
-                            {errors.lastName && (
-                                <span className="text-red-500 text-sm mt-1">{errors.lastName.message}</span>
-                            )}
                         </div>
                     </div>
 
@@ -139,22 +158,37 @@ export default function ContactPage() {
                         </div>
                         <div>
                             <input
-                                {...register('company', { required: 'Company name is required' })}
+                                {...register('company')}
                                 type="text"
-                                placeholder="Company Name*"
+                                placeholder="Company Name (Optional)"
                                 className="w-full bg-neutral-100 px-4 h-12 rounded text-[15px] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-900"
                             />
-                            {errors.company && (
-                                <span className="text-red-500 text-sm mt-1">{errors.company.message}</span>
-                            )}
                         </div>
+                    </div>
+
+                    {/* Service */}
+                    <div>
+                        <select
+                            {...register('service', { required: 'Please choose an option' })}
+                            defaultValue=""
+                            aria-label="What do you need?"
+                            className="w-full bg-neutral-100 px-4 h-12 rounded text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900"
+                        >
+                            <option value="" disabled>What do you need?*</option>
+                            {ENQUIRY_SERVICES.map(service => (
+                                <option key={service.id} value={service.label}>{service.label}</option>
+                            ))}
+                        </select>
+                        {errors.service && (
+                            <span className="text-red-500 text-sm mt-1">{errors.service.message}</span>
+                        )}
                     </div>
 
                     {/* Platform */}
                     <input
                         {...register('platform')}
                         type="text"
-                        placeholder="Current Ecommerce Platform (Optional)"
+                        placeholder="Current website or platform (Optional)"
                         className="w-full bg-neutral-100 px-4 h-12 rounded text-[15px] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-900"
                     />
 
@@ -185,13 +219,13 @@ export default function ContactPage() {
                     <div>
                         <textarea
                             {...register('description', {
-                                required: 'Project description is required',
+                                required: 'Please tell us what you need',
                                 minLength: {
                                     value: 20,
                                     message: 'Please provide more details (minimum 20 characters)'
                                 }
                             })}
-                            placeholder="Project Description*"
+                            placeholder="Tell us what you need*"
                             rows={6}
                             className="w-full bg-neutral-100 p-4 rounded text-[15px] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-900 resize-none"
                         />
@@ -234,15 +268,16 @@ export default function ContactPage() {
                         </button>
                     </div>
                 </motion.form>
+                )}
 
                 {/* Contact Info Card */}
                 <motion.div
-                    className="mt-16 max-w-[800px] bg-neutral-100 rounded-xl p-8"
+                    className="w-full max-w-[800px] lg:max-w-[360px] bg-neutral-100 rounded-xl p-8"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 }}
                 >
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-8">
                         {/* Email */}
                         <div>
                             <h3 className="text-[13px] font-medium text-neutral-600 uppercase mb-2">
@@ -262,10 +297,10 @@ export default function ContactPage() {
                                 Phone
                             </h3>
                             <a
-                                href="tel:(210)-8045591"
+                                href={CONTACT_PHONE.href}
                                 className="text-[15px] font-medium text-neutral-900 hover:opacity-70 transition-opacity"
                             >
-                                (210)-8045591
+                                {CONTACT_PHONE.label}
                             </a>
                         </div>
 
@@ -288,6 +323,7 @@ export default function ContactPage() {
                         </div>
                     </div>
                 </motion.div>
+                </div>
             </div>
         </section>
     )

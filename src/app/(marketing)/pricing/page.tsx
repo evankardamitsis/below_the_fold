@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { CloudinaryVideo } from '@/components/ui/cloudinary-video'
 import { Check } from 'lucide-react'
+import { MONTHLY_PACKAGES } from '@/constants/packages'
 
 const PRICING_TIERS = [
     {
@@ -152,66 +153,6 @@ const ADD_ONS = [
     }
 ]
 
-const MONTHLY_PACKAGES = [
-    {
-        name: 'Main Retainer',
-        subtitle: 'Worry-free ',
-        tag: 'Tech Support',
-        price: '1.2k+',
-        description: 'per month',
-        features: [
-            'Store maintenance & monitoring',
-            'Theme/app tweaks (up to 8hrs)',
-            'Product/content uploads & adjustments',
-            'Minor UX/UI tweaks (up to 8hrs)',
-            'Priority troubleshooting & tech support',
-            'Dedicated Slack channel for communication',
-            'More hours = lower rate'
-        ],
-        gradient: 'from-neutral-900 to-neutral-800'
-    },
-    {
-        name: 'Retention Engine',
-        subtitle: 'Scale your reach',
-        tag: 'Managed Growth',
-        price: '2k+',
-        description: 'per month (min. 3 months)',
-        features: [
-            'Klaviyo campaign management (up to 2 campaigns/month)',
-            'Campaign planning for product drops, sales, launches (1 campaign/month)',
-            'Monthly paid ads strategy & creative guidance (Meta, Google, TikTok)',
-            'Audience segmentation & list growth strategy (Klaviyo)',
-            'Loyalty program optimization (if applicable)',
-            'Monthly analytics & growth report',
-            'Ongoing dev/design tweaks (up to 20 hours/month)',
-            'Monthly strategy session',
-            'Priority Slack/Email support',
-            'Dedicated Slack channel for communication',
-        ],
-        gradient: 'from-neutral-900 to-neutral-800'
-    },
-    {
-        name: 'Revenue Booster',
-        subtitle: '360° dedicated team',
-        tag: 'Popular',
-        price: '2.8k+',
-        description: 'per month (custom scope)',
-        features: [
-            'Monthly landing page design & development (1 per month)',
-            'Klaviyo campaign management (up to 4 campaigns/month)',
-            'Campaign planning for product drops, sales, launches (2 campaigns/month)',
-            'Monthly paid ads strategy & creative guidance (Meta, Google, TikTok)',
-            'Product page enhancements (bundles, upsells, cross-sells)',
-            'Monthly funnel & performance analysis',
-            'Ongoing dev/design tweaks (up to 30 hours/month)',
-            'Monthly strategy call',
-            'Priority Slack/Email support',
-            'Dedicated Slack channel for communication',
-        ],
-        gradient: 'from-neutral-900 to-neutral-800'
-    },
-]
-
 export default function PricingPage() {
     return (
         <>
@@ -256,7 +197,7 @@ export default function PricingPage() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.2 }}
                         >
-                            All projects/websites are unique & the below should serve only as a rough pricing guide.
+                            One-off projects, monthly retainers and add-on services. Every project is unique, so please treat these prices as a rough guide.
                         </motion.p>
 
                         {/* CTA Button */}
@@ -343,13 +284,70 @@ export default function PricingPage() {
                 </div>
             </section>
 
+            {/* Monthly Packages */}
+            <section id="monthly" className="scroll-mt-20 py-24 bg-page-lighter">
+                <div className="mx-auto max-w-[1620px] px-4 sm:px-6 md:px-8">
+                    <h2 className="text-3xl font-bold text-center mb-4">Monthly Packages</h2>
+                    <p className="text-center text-black/60 mb-16 max-w-2xl mx-auto">
+                        For those who need ongoing support and regular updates we can create a retainer contract at a reduced hourly rate. All prices are shown without VAT.
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {MONTHLY_PACKAGES.map((pkg, index) => (
+                            <motion.div
+                                key={pkg.name}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                                className={`bg-gradient-to-br ${pkg.gradient} rounded-xl p-8 text-white`}
+                            >
+                                <div className="mb-6">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div>
+                                            <h3 className="text-2xl font-bold">{pkg.name}</h3>
+                                            <p className="text-sm font-semibold text-white/60 mt-1">{pkg.subtitle}</p>
+                                        </div>
+                                        {pkg.tag && (
+                                            <span className="text-xs font-medium px-2 py-1 bg-white/10 rounded-full">
+                                                {pkg.tag}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-4xl font-bold">€{pkg.price}</span>
+                                    </div>
+                                    <p className="text-white/60 text-sm mt-1">{pkg.description}</p>
+                                </div>
+
+                                <ul className="space-y-4 mb-8">
+                                    {pkg.features.map((feature) => (
+                                        <li key={feature} className="flex items-center gap-3">
+                                            <Check className="w-5 h-5 text-white/60" />
+                                            <span className="text-white/80">{feature}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+
+                                <Link
+                                    href="/contact?service=retainer"
+                                    className="inline-flex items-center justify-center w-full px-6 h-12 bg-white text-black rounded text-[15px] font-medium hover:bg-neutral-100 transition-colors duration-300"
+                                >
+                                    Get a Quote
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
             {/* Add-ons Section */}
             <section className="py-24 bg-neutral-900">
                 <div className="mx-auto max-w-[1620px] px-4 sm:px-6 md:px-8">
                     <h2 className="text-3xl font-bold text-center mb-16 text-white">Add-On Services (À La Carte)</h2>
 
-                    <div className="overflow-x-auto flex justify-center">
-                        <table className="w-full max-w-5xl border-collapse">
+                    <div className="overflow-x-auto">
+                        <table className="w-full max-w-5xl mx-auto border-collapse">
                             <thead>
                                 <tr className="border-b border-white/10">
                                     <th className="text-center py-4 px-6 text-sm font-semibold text-white/80">Add-On Service</th>
@@ -395,64 +393,6 @@ export default function PricingPage() {
                     </div>
                 </div>
             </section>
-
-            {/* Monthly Packages */}
-            <section className="py-24 bg-page-lighter">
-                <div className="mx-auto max-w-[1620px] px-4 sm:px-6 md:px-8">
-                    <h2 className="text-3xl font-bold text-center mb-4">Monthly Packages</h2>
-                    <p className="text-center text-black/60 mb-16 max-w-2xl mx-auto">
-                        For those who need ongoing support and regular updates we can create a retainer contract at a reduced hourly rate. All prices are shown without VAT.
-                    </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {MONTHLY_PACKAGES.map((pkg, index) => (
-                            <motion.div
-                                key={pkg.name}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.5, delay: index * 0.1 }}
-                                className={`bg-gradient-to-br ${pkg.gradient} rounded-xl p-8 text-white`}
-                            >
-                                <div className="mb-6">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div>
-                                            <h3 className="text-2xl font-bold">{pkg.name}</h3>
-                                            <p className="text-sm font-semibold text-white/60 mt-1">{pkg.subtitle}</p>
-                                        </div>
-                                        {pkg.tag && (
-                                            <span className="text-xs font-medium px-2 py-1 bg-white/10 rounded-full">
-                                                {pkg.tag}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex items-baseline gap-2">
-                                        <span className="text-4xl font-bold">${pkg.price}</span>
-                                    </div>
-                                    <p className="text-white/60 text-sm mt-1">{pkg.description}</p>
-                                </div>
-
-                                <ul className="space-y-4 mb-8">
-                                    {pkg.features.map((feature) => (
-                                        <li key={feature} className="flex items-center gap-3">
-                                            <Check className="w-5 h-5 text-white/60" />
-                                            <span className="text-white/80">{feature}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <Link
-                                    href="/contact"
-                                    className="inline-flex items-center justify-center w-full px-6 h-12 bg-white text-black rounded text-[15px] font-medium hover:bg-neutral-100 transition-colors duration-300"
-                                >
-                                    Get a Quote
-                                </Link>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
 
             {/* CRO Sprint Promo */}
             <section className="py-24 bg-page-light">

@@ -1,8 +1,15 @@
 import { getProjects } from '@/lib/contentful'
 import { WorksPageClient } from '@/components/works-page-client'
+import { pageMetadata } from '@/lib/site'
 
 // Re-fetch Contentful data at most every 60s so new projects appear without a rebuild
 export const revalidate = 60
+
+export const metadata = pageMetadata({
+    title: 'Our Work: Shopify Stores & Websites | Below The Fold',
+    description: 'Shopify stores and websites designed and built by Below The Fold for jewellery, fashion, art, design and lifestyle brands.',
+    path: '/works',
+})
 
 export default async function WorksPage() {
     try {

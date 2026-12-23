@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { SERVICES } from '@/constants/services'
 import { ProjectBanner } from '@/components/ui/project-banner'
-import { Plus } from 'lucide-react'
+import { RetainersSection } from '@/components/sections/retainers-section'
 import { CloudinaryVideo } from '@/components/ui/cloudinary-video'
 
 // Services page displaying agency's service offerings
@@ -97,13 +97,9 @@ export default function ServicesPage() {
                                                     <h4 className="text-[1.125rem] sm:text-[1.25rem] md:text-[1.5rem] font-medium group-hover:text-white transition-colors duration-200">
                                                         {item.name}
                                                     </h4>
-                                                    {/* Mobile Indicator */}
-                                                    <div className="sm:hidden flex items-center">
-                                                        <Plus className="w-4 h-4 text-white/40 group-hover:text-white/60 transition-all duration-200 group-hover:translate-y-0.5" />
-                                                    </div>
                                                 </div>
-                                                <div className="opacity-0 group-hover:opacity-100 transition-all duration-200">
-                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/80 max-w-[400px] leading-relaxed">
+                                                <div>
+                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/60 group-hover:text-white/80 transition-colors duration-200 max-w-[400px] leading-relaxed">
                                                         {item.description}
                                                     </p>
                                                 </div>
@@ -145,13 +141,9 @@ export default function ServicesPage() {
                                                     <h4 className="text-[1.125rem] sm:text-[1.25rem] md:text-[1.5rem] font-medium group-hover:text-white transition-colors duration-200">
                                                         {item.name}
                                                     </h4>
-                                                    {/* Mobile Indicator */}
-                                                    <div className="sm:hidden flex items-center">
-                                                        <Plus className="w-4 h-4 text-black/40 group-hover:text-white/60 transition-all duration-200 group-hover:translate-y-0.5" />
-                                                    </div>
                                                 </div>
-                                                <div className="opacity-0 group-hover:opacity-100 transition-all duration-200">
-                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/80 max-w-[400px] leading-relaxed">
+                                                <div>
+                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-black/60 group-hover:text-white/80 transition-colors duration-200 max-w-[400px] leading-relaxed">
                                                         {item.description}
                                                     </p>
                                                 </div>
@@ -193,13 +185,9 @@ export default function ServicesPage() {
                                                     <h4 className="text-[1.125rem] sm:text-[1.25rem] md:text-[1.5rem] font-medium group-hover:text-white transition-colors duration-200">
                                                         {item.name}
                                                     </h4>
-                                                    {/* Mobile Indicator */}
-                                                    <div className="sm:hidden flex items-center">
-                                                        <Plus className="w-4 h-4 text-white/40 group-hover:text-white/60 transition-all duration-200 group-hover:translate-y-0.5" />
-                                                    </div>
                                                 </div>
-                                                <div className="opacity-0 group-hover:opacity-100 transition-all duration-200">
-                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/80 max-w-[400px] leading-relaxed">
+                                                <div>
+                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/60 group-hover:text-white/80 transition-colors duration-200 max-w-[400px] leading-relaxed">
                                                         {item.description}
                                                     </p>
                                                 </div>
@@ -241,13 +229,9 @@ export default function ServicesPage() {
                                                     <h4 className="text-[1.125rem] sm:text-[1.25rem] md:text-[1.5rem] font-medium group-hover:text-white transition-colors duration-200">
                                                         {item.name}
                                                     </h4>
-                                                    {/* Mobile Indicator */}
-                                                    <div className="sm:hidden flex items-center">
-                                                        <Plus className="w-4 h-4 text-black/40 group-hover:text-white/60 transition-all duration-200 group-hover:translate-y-0.5" />
-                                                    </div>
                                                 </div>
-                                                <div className="opacity-0 group-hover:opacity-100 transition-all duration-200">
-                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-white/80 max-w-[400px] leading-relaxed">
+                                                <div>
+                                                    <p className="text-[13px] sm:text-[14px] md:text-[15px] text-black/60 group-hover:text-white/80 transition-colors duration-200 max-w-[400px] leading-relaxed">
                                                         {item.description}
                                                     </p>
                                                 </div>
@@ -259,8 +243,14 @@ export default function ServicesPage() {
                         </div>
                     </div>
 
-                    {/* Project Banner */}
-                    <ProjectBanner className="mt-12 sm:mt-16 md:mt-24" />
+                </div>
+            </section>
+
+            <RetainersSection />
+
+            <section className="bg-page-light py-12 sm:py-16 md:py-24">
+                <div className="mx-auto max-w-[1620px] px-4 sm:px-6 md:px-8">
+                    <ProjectBanner />
                 </div>
             </section>
         </>

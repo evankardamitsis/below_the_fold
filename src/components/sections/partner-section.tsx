@@ -12,7 +12,7 @@ export function ShortPitch() {
                             We Build, You Grow. Fast.
                         </h2>
                         <p className="text-neutral-600 text-[14px] lg:text-[15px] leading-relaxed tracking-wide font-medium uppercase w-full lg:max-w-[60%] mb-8 lg:mb-0">
-                            We&apos;ve built and optimized numerous Shopify stores, turning ideas into high-performing businesses. We help you <span className="bg-brand-purple px-1 rounded-sm font-bold">launch, scale, and optimize your Shopify store</span> with speed and precision—so you&apos;re always ahead of the game.
+                            We&apos;ve built and optimized numerous Shopify stores, turning ideas into high-performing businesses. We help you <span className="bg-brand-purple px-1 rounded-sm font-bold">launch, market and improve your store</span>, as a one-off project or month by month.
                         </p>
                     </div>
 

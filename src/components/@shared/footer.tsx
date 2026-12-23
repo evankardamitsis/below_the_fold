@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import Image from 'next/image'
+import { CONTACT_PHONE } from '@/lib/site'
 
 const FOOTER_LINKS = [
     { label: 'Services', href: '/services' },
@@ -96,7 +97,7 @@ export default function Footer() {
                             viewport={{ once: true }}
                             transition={{ delay: 0.1 }}
                         >
-                            We&apos;re offering free consultations—no catch. Let&apos;s chat about your Shopify store, tackle your challenges, and find the best way to grow your business.
+                            We&apos;re offering free consultations—no catch. Let&apos;s chat about your store, website or marketing, tackle your challenges, and find the best way to grow your business.
                         </motion.p>
 
                         {/* Buttons */}
@@ -236,10 +237,10 @@ export default function Footer() {
                                 hello@belowthefold.gr
                             </a>
                             <a
-                                href="tel:(210)-8045591"
+                                href={CONTACT_PHONE.href}
                                 className="text-[15px] font-medium text-white hover:opacity-60 transition-opacity"
                             >
-                                (210)-8045591
+                                {CONTACT_PHONE.label}
                             </a>
                         </div>
 

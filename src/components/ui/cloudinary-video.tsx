@@ -20,7 +20,8 @@ export function CloudinaryVideo({ publicId, className = '' }: CloudinaryVideoPro
         video.playsInline = true
     }, [])
 
-    const videoUrl = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/video/upload/${publicId}`
+    // Resize and compress on Cloudinary: the originals are 11-65 MB
+    const videoUrl = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/video/upload/q_auto,vc_auto,w_1600/${publicId}`
 
     return (
         <video

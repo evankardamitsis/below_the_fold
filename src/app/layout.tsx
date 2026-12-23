@@ -8,6 +8,7 @@ import { SilktideConsent } from '@/components/@shared/silktide-consent'
 import { GoogleTagManager } from '@/components/@shared/google-tag-manager'
 import { GoogleAnalytics } from '@/components/@shared/google-analytics'
 import { Hotjar } from '@/components/@shared/hotjar'
+import { SITE_URL } from '@/lib/site'
 
 // Satoshi font family
 const satoshi = localFont({
@@ -15,33 +16,31 @@ const satoshi = localFont({
     variable: '--font-satoshi',
 })
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://belowthefold.gr'
-
 export const metadata: Metadata = {
-    title: "Below The Fold | Ecommerce Design & Development Agency | Shopify Experts",
-    description: "Below The Fold are leading Shopify Experts. We specialize in Shopify design, development, and performance-driven e-commerce solutions.",
-    metadataBase: new URL(baseUrl),
+    title: "Below The Fold | Shopify, Web Design & Digital Marketing Agency",
+    description: "We design and build Shopify stores and websites, then grow them with paid ads, email marketing and monthly support.",
+    metadataBase: new URL(SITE_URL),
     openGraph: {
         type: 'website',
         locale: 'en_US',
         url: '/',
-        siteName: 'Below The Fold | Ecommerce Design & Development Agency | Shopify Experts',
-        title: 'Below The Fold | Ecommerce Design & Development Agency | Shopify Experts',
-        description: 'Below The Fold are leading Shopify Experts. We specialize in Shopify design, development, and performance-driven e-commerce solutions.',
+        siteName: 'Below The Fold',
+        title: 'Below The Fold | Shopify, Web Design & Digital Marketing Agency',
+        description: 'We design and build Shopify stores and websites, then grow them with paid ads, email marketing and monthly support.',
         images: [
             {
-                url: `${baseUrl}/images/og-image.png`,
+                url: `${SITE_URL}/images/og-image.png`,
                 width: 1200,
                 height: 630,
-                alt: 'Below The Fold - Ecommerce Design & Development Agency',
+                alt: 'Below The Fold',
             },
         ],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Below The Fold | Ecommerce Design & Development Agency | Shopify Experts",
-        description: "Below The Fold are leading Shopify Experts. We specialize in Shopify design, development, and performance-driven e-commerce solutions.",
-        images: [`${baseUrl}/images/og-image.png`],
+        title: "Below The Fold | Shopify, Web Design & Digital Marketing Agency",
+        description: "We design and build Shopify stores and websites, then grow them with paid ads, email marketing and monthly support.",
+        images: [`${SITE_URL}/images/og-image.png`],
         creator: '@belowthefold',
     },
     icons: {
@@ -71,9 +70,6 @@ export const metadata: Metadata = {
     },
     verification: {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    },
-    alternates: {
-        canonical: '/',
     },
 };
 

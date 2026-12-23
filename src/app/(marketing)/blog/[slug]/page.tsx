@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { getBlogPostBySlug, getAllBlogPosts } from '@/lib/contentful/blog'
+import { SITE_URL } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import { BlogPost } from '@/components/blog/blog-post'
 
@@ -22,8 +23,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
         }
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://belowthefold.com'
-    const canonicalUrl = `${baseUrl}/blog/${post.slug}`
+    const canonicalUrl = `${SITE_URL}/blog/${post.slug}`
 
     return {
         title: `${post.title} | Below The Fold Blog`,

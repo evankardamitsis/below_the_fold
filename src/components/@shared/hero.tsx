@@ -56,7 +56,7 @@ export function MarketingHero() {
                     {/* Right Side - Description */}
                     <div className="mt-8 sm:mt-12 lg:mt-0 lg:max-w-[20%] flex flex-col justify-between py-4 lg:py-8">
                         <p className="text-neutral-600 text-[14px] lg:text-[15px] leading-relaxed tracking-wide font-medium uppercase">
-                            <span className="text-neutral-400">BELOW THE FOLD</span> is a <span className="text-[#96bf48]">Shopify Partner</span> agency. We design, build, and grow Shopify stores. We deliver results in 6 weeks and stay by your side as you scale.
+                            <span className="text-neutral-400">BELOW THE FOLD</span> is a <span className="text-[#96bf48]">Shopify Partner</span> agency. We launch stores in 6 weeks, build websites, and grow brands with paid ads, email marketing and monthly support.
                         </p>
                         <Link
                             href="/process"

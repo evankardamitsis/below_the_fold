@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
   },
   // Enable strict mode for better development experience
   reactStrictMode: true,
+  // /about is still an empty placeholder: send visitors home until it has content
+  async redirects() {
+    return [{ source: "/about", destination: "/", permanent: false }];
+  },
   // Ensure proper routing
   trailingSlash: false,
   skipMiddlewareUrlNormalize: true,
