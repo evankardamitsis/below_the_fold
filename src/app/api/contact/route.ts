@@ -4,6 +4,9 @@ import { CONTACT_EMAIL } from '@/lib/site'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+// hello@ is an alias and enquiries sent to it bounced, so deliver to the real mailbox
+const ENQUIRY_INBOX = 'kardamitsis.e@belowthefold.gr'
+
 const FALLBACK = `Please email us at ${CONTACT_EMAIL} instead.`
 
 interface Enquiry {
@@ -96,7 +99,7 @@ export async function POST(req: Request) {
 
         const { error } = await resend.emails.send({
             from: `Below The Fold <${CONTACT_EMAIL}>`,
-            to: [CONTACT_EMAIL],
+            to: [ENQUIRY_INBOX],
             replyTo: enquiry.workEmail,
             subject: `New enquiry: ${[enquiry.company || name, enquiry.service].filter(Boolean).join(' - ')}`.replace(/[\r\n]+/g, ' '),
             html: `
