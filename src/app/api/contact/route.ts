@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 
         const { data, error } = await resend.emails.send({
             from: 'Below The Fold <hello@belowthefold.gr>',
-            to: ['hello@belowthefold.gr'],
+            to: ['kardamitsis.e@belowthefold.gr'],
             subject: 'New Contact Form Submission',
             html: `
                 <h2>New Contact Form Submission</h2>
